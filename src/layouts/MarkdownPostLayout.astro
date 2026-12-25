@@ -1,98 +1,63 @@
 ---
+import type { MarkdownHeading } from "astro";
+import Giscus from "../components/Giscus.astro";
+import PostPager from "../components/posts/PostPager.astro";
+import TOC from "../components/TOC.astro";
+import "../style/prose.css";
+import type { PostFrontmatter } from "../types/post";
+import {
+  formatDate,
+  getMetaDescription,
+  getReadingTime,
+  normalizePath,
+  sortByNewest,
+} from "../utils/posts";
 import BaseLayout from "./BaseLayout.astro";
 import MainLayout from "./MainLayout.astro";
-import PostLayout from "./PostLayout.astro";
-import "./markdownPostLayout.module.css";
-import NavHeader from "../components/posts/NavHeader.astro";
-import Blur from "../components/Blur.astro";
-import { Comment } from "../components/Comment";
-import { Scrollbars } from "react-custom-scrollbars-2";
-import TOC from "../components/TOC";
-import PostPager from "../components/posts/PostPager.astro";
-const allPosts = await Astro.glob("../pages/**/posts/*.md");
-
-// 같은 카테고리(…/posts/)만 필터링
-const currentUrl = Astro.url.pathname;
-const postsKey = "/posts/";
-const idx = currentUrl.indexOf(postsKey);
-const categoryPrefix =
-  idx !== -1 ? currentUrl.slice(0, idx + postsKey.length) : "/";
-
-const sameCategoryPosts = allPosts.filter((p: any) =>
-  p.url?.startsWith(categoryPrefix),
-);
-
-// 최신순 정렬
-sameCategoryPosts.sort(
-  (a: any, b: any) =>
-    new Date(b.frontmatter.pubDate).getTime() -
-    new Date(a.frontmatter.pubDate).getTime(),
-);
-
-// 읽기 시간 계산 (약 200 wpm)
-const computeReadingTime = async (post: any): Promise<string> => {
-  try {
-    let content = "";
-    if (typeof post?.compiledContent === "function") {
-      const result = post.compiledContent();
-      content = typeof result === "string" ? result : await result;
-    } else if (typeof post?.rawContent === "function") {
-      const result = post.rawContent();
-      content = typeof result === "string" ? result : await result;
-    }
-    if (typeof content !== "string") content = "";
-    const text = content.replace(/<[^>]*>/g, " ").trim();
-    const words = text ? text.split(/\s+/).length : 0;
-    const minutes = Math.max(1, Math.ceil(words / 200));
-    return `${minutes} m`;
-  } catch (_) {
-    return "1 m";
-  }
-};
-
-const normalize = (inputUrl: string) => {
-  if (!inputUrl) return "";
-  let normalizedUrl = inputUrl.replace(/\/index\.html$/, "/");
-  normalizedUrl = normalizedUrl.replace(/\/+$/, "");
-  return normalizedUrl;
-};
-
-const currentPost = sameCategoryPosts.find(
-  (p: any) => normalize(p.url) === normalize(Astro.url.pathname),
-);
-const readingTimeText = currentPost
-  ? await computeReadingTime(currentPost)
-  : undefined;
 
 interface Props {
-  frontmatter: {
-    title: string;
-    pubDate: string;
-    author: string;
-    tags: string[];
-  };
+  frontmatter: PostFrontmatter;
+  headings: MarkdownHeading[];
 }
 
-const { frontmatter } = Astro.props as Props;
+const { frontmatter, headings } = Astro.props;
 
-const year = frontmatter.pubDate.toString().slice(0, 4);
-const month = frontmatter.pubDate.toString().slice(5, 7);
-const day = frontmatter.pubDate.toString().slice(8, 10);
+// 같은 분류(…/posts/)의 글만 이전/다음 글로 잇는다
+const currentUrl = Astro.url.pathname;
+const category = currentUrl.slice(
+  0,
+  currentUrl.indexOf("/posts/") + "/posts/".length,
+);
+const allPosts = await Astro.glob<PostFrontmatter>("../pages/**/posts/*.md");
+const posts = sortByNewest(
+  allPosts.filter((post) => post.url?.startsWith(category)),
+);
+const currentPost = posts.find(
+  (post) => normalizePath(post.url) === normalizePath(currentUrl),
+);
+
+const meta = [
+  formatDate(frontmatter.pubDate),
+  currentPost && (await getReadingTime(currentPost)),
+]
+  .filter(Boolean)
+  .join(" · ");
 ---
 
-<BaseLayout pageTitle={frontmatter.title}>
-  <NavHeader />
-  <MainLayout
-    title={frontmatter.title}
-    description={`${year}.${month}.${day}`}
-    showReadingTime
-    initialReadingTime={readingTimeText}
-  >
-    <PostLayout>
-      <TOC title={frontmatter.title} client:load />
+<BaseLayout
+  pageTitle={frontmatter.title}
+  description={currentPost && (await getMetaDescription(currentPost))}
+  article={{
+    publishedAt: new Date(frontmatter.pubDate).toISOString(),
+    tags: (frontmatter.tags ?? []).filter(Boolean),
+  }}
+>
+  <MainLayout title={frontmatter.title} description={meta}>
+    <TOC headings={headings} />
+    <article class="prose">
       <slot />
-      <Comment client:load />
-      <PostPager posts={sameCategoryPosts} currentUrl={Astro.url.pathname} />
-    </PostLayout>
+    </article>
+    <PostPager posts={posts} currentUrl={currentUrl} />
+    <Giscus />
   </MainLayout>
 </BaseLayout>

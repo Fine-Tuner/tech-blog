@@ -1,172 +1,80 @@
 ---
 import type { PostData } from "../../types/post";
+import { formatDate, getReadingTime, sortByNewest } from "../../utils/posts";
 import BlogPostLink from "./BlogPostLink.astro";
 
-const { allPosts } = Astro.props;
+interface Props {
+  allPosts: PostData[];
+}
 
-// 읽기 시간 계산 유틸리티 (약 200 wpm)
-const computeReadingTime = async (post: any): Promise<string> => {
-  try {
-    let content = "";
-    if (typeof post?.compiledContent === "function") {
-      const result = post.compiledContent();
-      content = typeof result === "string" ? result : await result;
-    } else if (typeof post?.rawContent === "function") {
-      const result = post.rawContent();
-      content = typeof result === "string" ? result : await result;
-    }
-    if (typeof content !== "string") content = "";
-    // HTML 태그 제거 후 단어 수 계산
-    const text = content.replace(/<[^>]*>/g, " ").trim();
-    const words = text ? text.split(/\s+/).length : 0;
-    const minutes = Math.max(1, Math.ceil(words / 200));
-    return `${minutes} m`;
-  } catch (_) {
-    return "1 m";
-  }
-};
-
-const readingTimeByUrl: Record<string, string> = Object.fromEntries(
-  await Promise.all(
-    allPosts.map(async (p: any) => [p.url, await computeReadingTime(p)]),
-  ),
+const posts = await Promise.all(
+  sortByNewest(Astro.props.allPosts).map(async (post) => {
+    const [year, ...monthAndDate] = formatDate(post.frontmatter.pubDate).split(
+      ".",
+    );
+    return {
+      url: post.url,
+      title: post.frontmatter.title,
+      year,
+      date: monthAndDate.join("."),
+      readingTime: await getReadingTime(post),
+    };
+  }),
 );
 
-const binarySearchInsert = (arr: PostData[], post: PostData) => {
-  let left = 0;
-  let right = arr.length;
-
-  while (left < right) {
-    const mid = Math.floor((left + right) / 2);
-    if (
-      new Date(arr[mid].frontmatter.pubDate) >
-      new Date(post.frontmatter.pubDate)
-    ) {
-      right = mid;
-    } else {
-      left = mid + 1;
-    }
-  }
-
-  return [...arr.slice(0, left), post, ...arr.slice(left)];
-};
-
-const postByYear = allPosts.reduce(
-  (acc: Record<string, PostData[]>, post: PostData) => {
-    const currentYear = new Date(post.frontmatter.pubDate)
-      .getFullYear()
-      .toString();
-
-    if (!acc[currentYear]) {
-      acc[currentYear] = [];
-    }
-
-    acc[currentYear] = binarySearchInsert(acc[currentYear], post);
-
-    return acc;
-  },
-  {},
-);
-
-const sortedYears: string[] = Object.keys(postByYear).sort(
-  (a, b) => Number(b) - Number(a),
-);
+const years = [...new Set(posts.map((post) => post.year))];
 ---
 
-<section>
-  {
-    sortedYears.map((year) => (
-      <div class="year-wrapper">
-        <span class="year">{year}</span>
-        <ul>
-          {postByYear[year].reverse().map((post: PostData) => {
-            const month = String(
-              new Date(post.frontmatter.pubDate).getMonth() + 1,
-            ).padStart(2, "0");
-            const date = String(
-              new Date(post.frontmatter.pubDate).getDate(),
-            ).padStart(2, "0");
-            // 간단한 읽기 시간 계산: 200 wpm 기준
-            const readingTime = readingTimeByUrl[post.url];
-
-            return (
-              <BlogPostLink
-                url={post.url}
-                title={post.frontmatter.title}
-                date={`${month}.${date}`}
-                readingTime={readingTime}
-              >
-                {post.frontmatter.title}
-              </BlogPostLink>
-            );
-          })}
-        </ul>
-      </div>
-    ))
-  }
-</section>
+{
+  years.map((year) => (
+    <section>
+      <h2>
+        <span class="hover-mark">{year}</span>
+      </h2>
+      <ul>
+        {posts
+          .filter((post) => post.year === year)
+          .map((post) => (
+            <BlogPostLink
+              url={post.url}
+              title={post.title}
+              date={post.date}
+              readingTime={post.readingTime}
+            />
+          ))}
+      </ul>
+    </section>
+  ))
+}
 
 <style>
   section {
-    transition-property: opacity;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 0.35s;
-
-    margin-top: 36px;
-
-    &:hover {
-      a {
-        opacity: 0.4;
-      }
-    }
-  }
-
-  .year-wrapper {
-    position: relative;
-    border-top: 1px solid var(--gray-700);
-
+    display: grid;
+    grid-template-columns: 88px 1fr;
     padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
 
-    &:hover {
-      .year {
-        color: var(--contrast-color);
-        &::before {
-          z-index: -1;
-          display: block;
-          content: "";
-          background-color: var(--contrast-bg-color);
-          position: absolute;
-          top: -0.4rem;
-          left: -0.4rem;
-          right: -0.4rem;
-          bottom: -0.4rem;
-          border-radius: 0.4rem;
-        }
-      }
+  h2 {
+    padding: 9px 0;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2 span {
+    transition: color 0.2s ease-out;
+  }
+
+  section:has(a:hover) h2 span {
+    color: var(--text-strong);
+  }
+
+  @media (max-width: 640px) {
+    section {
+      grid-template-columns: 1fr;
     }
-  }
-
-  .year-wrapper:last-child {
-    border-bottom: 1px solid var(--gray-700);
-  }
-
-  .year {
-    position: absolute;
-    top: 34px;
-    font-size: 1rem;
-    font-weight: normal;
-    margin: 0;
-    color: var(--text-color);
-    &::before {
-      display: block;
-      content: "";
-      background-color: transparent;
-      transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-  }
-
-  ul {
-    display: flex;
-    flex-flow: column;
   }
 </style>

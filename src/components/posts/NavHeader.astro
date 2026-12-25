@@ -1,64 +1,81 @@
 ---
-const path = Astro.url.pathname;
-const currentPath = path.split("/")[1];
+import Signature from "../Signature.astro";
+import ThemeButton from "../ThemeButton.astro";
+
+const currentPath = Astro.url.pathname.split("/")[1];
+
+const links = [
+  { path: "note", label: "수첩" },
+  { path: "library", label: "서재" },
+];
 ---
 
-<ul>
-  <li><a class="nav-internal-link" href="/">홈</a></li>
-  <li>
-    <a class=`nav-internal-link ${currentPath === 'note' ? 'active' : ''}` href="/note">수첩</a>
-  </li>
-  <li>
-    <a class=`nav-internal-link ${currentPath === 'library' ? 'active' : ''}` href="/library">서재</a>
-  </li>
-  <li>
-    <a class=`nav-internal-link ${currentPath === 'learn' ? 'active' : ''}` href="/learn">학교</a>
-  </li>
-  <li>
-    <a class=`nav-internal-link ${currentPath === 'tool' ? 'active' : ''}` href="/tool">도구</a>
-  </li>
-</ul>
+<header>
+  <div class="inner">
+    <a class="home" href="/" aria-label="박태준, 홈으로"><Signature /></a>
+    <nav aria-label="주 메뉴">
+      {
+        links.map(({ path, label }) => (
+          <a
+            href={`/${path}`}
+            aria-current={currentPath === path ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <ThemeButton />
+  </div>
+</header>
 
 <style>
-  ul {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .inner {
     display: flex;
-    gap: 40px;
-    padding: 0;
+    align-items: center;
+    width: 100%;
+    max-width: calc(var(--content-width) + var(--page-padding) * 2);
+    height: var(--header-height);
     margin: 0 auto;
-
-    width: fit-content;
-
-    position: absolute;
-    top: 60px;
-    left: 0;
-    right: 0;
+    padding: 0 var(--page-padding);
+    font-size: 0.9375rem;
   }
 
-  .nav-internal-link {
-    position: relative;
-    padding: 0.5rem 0.5rem;
-    border-radius: 0.25rem;
+  .home {
+    margin-right: auto;
+    color: var(--text-strong);
+  }
 
-    &:hover {
-      background: var(--gray-700);
-      color: var(--gray-200);
+  nav {
+    display: flex;
+    height: 100%;
+  }
 
-      transition: all 0.25s ease-in;
+  /* 누르는 영역은 넓게, 보이는 것은 글자만 */
+  nav a {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--text-muted);
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--text-strong);
+  }
+
+  @media (max-width: 400px) {
+    nav a {
+      padding: 0 9px;
     }
-  }
-
-  .active {
-    background: var(--gray-800);
-    border: 1px solid var(--gray-600);
-    color: var(--gray-50);
-
-    &:hover {
-      background: var(--gray-800);
-      color: var(--gray-50);
-    }
-  }
-
-  a {
-    color: var(--gray-600);
   }
 </style>

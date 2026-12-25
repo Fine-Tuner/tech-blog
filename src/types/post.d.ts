@@ -1,9 +1,10 @@
-export interface PostData {
-  url: string;
-  frontmatter: {
-    title: string;
-    pubDate: number;
-  };
-  // Astro markdown instance provides compiledContent() to get HTML string
-  compiledContent: () => string;
+import type { MarkdownInstance } from "astro";
+
+export interface PostFrontmatter {
+  title: string;
+  pubDate: string;
+  description?: string;
+  tags?: string[];
 }
+
+export type PostData = MarkdownInstance<PostFrontmatter>;

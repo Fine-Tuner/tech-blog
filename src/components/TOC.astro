@@ -1,0 +1,99 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter(
+  ({ depth }) => depth === 2 || depth === 3,
+);
+---
+
+{
+  headings.length > 1 && (
+    <nav id="toc" aria-label="목차">
+      {headings.map(({ slug, text, depth }) => (
+        <a href={`#${slug}`} class:list={{ sub: depth === 3 }}>
+          {text}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+<style>
+  nav {
+    display: none;
+  }
+
+  @media (min-width: 1180px) {
+    nav {
+      position: fixed;
+      top: 148px;
+      left: calc(50% + var(--content-width) / 2 + 56px);
+      display: block;
+      width: 190px;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+      scrollbar-width: none;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+  }
+
+  a {
+    display: block;
+    padding: 5px 0;
+    color: var(--text-muted);
+  }
+
+  .sub {
+    padding-left: 12px;
+  }
+
+  a:hover,
+  a[aria-current] {
+    color: var(--text-strong);
+  }
+</style>
+
+<script>
+  const toc = document.getElementById("toc");
+  const links = [...(toc?.querySelectorAll("a") ?? [])];
+  const targets = links.map((link) =>
+    document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  );
+
+  if (toc && links.length) {
+    let current: HTMLAnchorElement | undefined;
+    let queued = false;
+
+    const update = () => {
+      queued = false;
+      const line = window.innerHeight * 0.3;
+      const passed = targets.findLastIndex(
+        (target) => target && target.getBoundingClientRect().top <= line,
+      );
+      const next = links[Math.max(0, passed)];
+      if (next === current) return;
+      current?.removeAttribute("aria-current");
+      next.setAttribute("aria-current", "true");
+      current = next;
+      // 목차가 길면 현재 항목이 보이도록 목차 안에서만 움직인다
+      const offset = next.offsetTop - toc.clientHeight / 2;
+      toc.scrollTop = Math.max(0, offset);
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

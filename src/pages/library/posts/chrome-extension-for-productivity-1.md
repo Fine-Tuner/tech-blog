@@ -191,4 +191,4 @@ export { matchUrlToRun }; // default export은 되지 않는다. named export만
   ...
 ```
 
-> [2편에서 계속됩니다.](https://taejoon.me/library/posts/chrome%20extension2)
+> [2편에서 계속됩니다.](/library/posts/chrome-extension-for-productivity-2/)

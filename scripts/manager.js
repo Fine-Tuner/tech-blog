@@ -109,10 +109,8 @@ const main = async () => {
         choices: [
           { name: "📝 Note", value: "note" },
           { name: "📖 Library", value: "library" },
-          { name: "📚 Learn", value: "learn" },
-          { name: "🔧 Tool", value: "tool" },
         ],
-        pageSize: 4,
+        pageSize: 2,
       },
     ]);
 

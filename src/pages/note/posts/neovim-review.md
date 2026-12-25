@@ -6,7 +6,7 @@ description: "Cursor대신 NeoVim?"
 tags: ["neovim"]
 ---
 
-> 지난번에 [Vim 학습하기](https://taejoon.me/note/posts/learning-vim) 포스팅을 통해서 Vim을 이용해서 개발을 하려고 하는 이유를 설명했다. 오늘은 Vim을 편리하게 사용할 수 있는 LazyVim을 사용한 후기를 기록하려고 한다.
+> 지난번에 [Vim 학습하기](/note/posts/learning-vim/) 포스팅을 통해서 Vim을 이용해서 개발을 하려고 하는 이유를 설명했다. 오늘은 Vim을 편리하게 사용할 수 있는 LazyVim을 사용한 후기를 기록하려고 한다.
 
 ## 설치 방법
 

@@ -5,12 +5,13 @@ import rehypePrettyCode from "rehype-pretty-code";
 // import sitemap from "@astrojs/sitemap";
 
 const prettyCodeOptions = {
-  theme: "night-owl",
+  theme: { light: "github-light", dark: "github-dark-default" },
+  keepBackground: false,
 };
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://taejoon.me",
+  site: "https://taejoon.vercel.app",
   integrations: [
     react({
       experimentalReactChildren: true,

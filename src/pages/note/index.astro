@@ -1,14 +1,16 @@
 ---
-import NavHeader from "../../components/posts/NavHeader.astro";
 import PostList from "../../components/posts/PostList.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import MainLayout from "../../layouts/MainLayout.astro";
+import type { PostFrontmatter } from "../../types/post";
 
-const allPosts = await Astro.glob("./posts/*.md");
+const allPosts = await Astro.glob<PostFrontmatter>("./posts/*.md");
 ---
 
-<BaseLayout pageTitle="수첩">
-  <NavHeader />
+<BaseLayout
+  pageTitle="수첩"
+  description="프론트엔드 엔지니어 박태준이 일하고 배우며 떠오른 작은 생각과 회고를 모아둔 수첩입니다."
+>
   <MainLayout title="수첩" description="작은 생각들이 모여있는 곳">
     <PostList allPosts={allPosts} />
   </MainLayout>

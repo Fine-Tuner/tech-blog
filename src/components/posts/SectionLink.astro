@@ -1,0 +1,41 @@
+---
+interface Props {
+  url: string;
+  title: string;
+  description: string;
+}
+
+const { url, title, description } = Astro.props;
+---
+
+<li>
+  <a href={url}>
+    <span class="title">{title}</span>
+    <span class="description">{description}</span>
+  </a>
+</li>
+
+<style>
+  a {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: baseline;
+    padding: 9px 0;
+    line-height: 1.6;
+  }
+
+  a:hover {
+    color: var(--text-strong);
+  }
+
+  .description {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 640px) {
+    a {
+      grid-template-columns: 104px 1fr;
+    }
+  }
+</style>

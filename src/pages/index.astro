@@ -1,142 +1,116 @@
 ---
 import { Email, Github, Linkedin } from "../components/icons/icons";
-
+import BlogPostLink from "../components/posts/BlogPostLink.astro";
+import SectionLink from "../components/posts/SectionLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import MainLayout from "../layouts/MainLayout.astro";
+import type { PostFrontmatter } from "../types/post";
+import { formatDate, sortByNewest } from "../utils/posts";
+
+const allPosts = await Astro.glob<PostFrontmatter>("./**/posts/*.md");
+const recentPosts = sortByNewest(allPosts).slice(0, 6);
 ---
 
-<!--홈-->
 <BaseLayout pageTitle="안녕하세요. 박태준입니다.">
-  <MainLayout title="박태준" description="">
-    <div>
-      <div class="introduce-area">
-        <p>
-          사람들에게 도움이 되는 것을 만드는 일을 좋아합니다. 그래서 <b
-            >설계 엔지니어</b
-          >로 커리어를 시작했고, 현재는 <b>프론트엔드 엔지니어</b>로 일하며
-          보람을 느끼고 있습니다.
-        </p>
-        <p>
-          <b>새로운 기술</b>을 배우는 것도 좋아하지만, 고객의 <b>사용자 경험</b
-          >과 동료 개발자의 <b>개발자 경험 향상</b>에 관심이 많습니다. <b
-            >공유와 협업</b
-          >을 즐기며, 비효율적인 프로세스를 <b>효율적으로 개선할 때</b> 큰 기쁨을
-          느낍니다.
-        </p>
-        <p>
-          현재 <a
-            class="external-link"
-            href="https://midasit.notion.site/MIDAS-IN-a9fffb2e45fb4519bfb7ae69e032f1f9"
-            >마이다스</a
-          >에서 인사담당자 및 250만 이상 구직자가 사용하는 레거시 프로젝트들을
-          리뉴얼하는 작업을 하고 있습니다.
-        </p>
-      </div>
-      <ul class="icon-list">
-        <li>
-          <a
-            class="icon-link"
-            href="mailto:joker77z@naver.com"
-            aria-label="email"><Email /></a
-          >
-        </li>
-        <li>
-          <a
-            class="icon-link"
-            href="https://www.github.com/fine-tuner"
-            aria-label="github"><Github /></a
-          >
-        </li>
-        <li>
-          <a
-            class="icon-link"
-            href="https://www.linkedin.com/in/%ED%83%9C%EC%A4%80-%EB%B0%95-642557230/"
-            aria-label="linkedin"><Linkedin /></a
-          >
-        </li>
-      </ul>
+  <MainLayout title="안녕하세요. 박태준입니다.">
+    <div class="introduce">
+      <p>
+        사람들에게 도움이 되는 것을 만드는 일을 좋아합니다. 그래서 <b
+          >설계 엔지니어</b
+        >로 커리어를 시작했고, 현재는 <b>토스</b>에서 <b>프론트엔드 엔지니어</b
+        >로 일하며 보람을 느끼고 있습니다.
+      </p>
+      <p>
+        새로운 기술을 배우는 것도 좋아하지만, 고객의 <b>사용자 경험</b>과 동료
+        개발자의 <b>개발자 경험 향상</b>에 관심이 많습니다. 공유와 협업을
+        즐기며, 비효율적인 프로세스를 효율적으로 개선할 때 큰 기쁨을 느낍니다.
+      </p>
     </div>
 
-    <table class="page-area">
-      <tr>
-        <th><a class="menu-link internal-link" href="/note">수첩</a></th>
-        <td
-          ><span class="menu-description"
-            >순간적인 생각을 기록하는 작은 수첩</span
-          ></td
+    <ul class="contacts">
+      <li>
+        <a href="mailto:joker77z@naver.com" aria-label="이메일"><Email /></a>
+      </li>
+      <li>
+        <a href="https://www.github.com/fine-tuner" aria-label="GitHub"
+          ><Github /></a
         >
-      </tr>
-      <tr>
-        <th><a class="menu-link internal-link" href="/library">서재</a></th>
-        <td
-          ><span class="menu-description">깊이 있는 고민과 통찰의 공간</span
-          ></td
+      </li>
+      <li>
+        <a
+          href="https://www.linkedin.com/in/%ED%83%9C%EC%A4%80-%EB%B0%95-642557230/"
+          aria-label="LinkedIn"><Linkedin /></a
         >
-      </tr>
-      <tr>
-        <th><a class="menu-link internal-link" href="/learn">학교</a></th>
-        <td><span class="menu-description">배움의 공간</span></td>
-      </tr>
-      <tr>
-        <th><a class="menu-link internal-link" href="/tool">도구</a></th>
-        <td><span class="menu-description">생산성을 높여주는 도구</span></td>
-      </tr>
-    </table>
+      </li>
+    </ul>
+
+    <section>
+      <h2>최근 글</h2>
+      <ul>
+        {
+          recentPosts.map((post) => (
+            <BlogPostLink
+              url={post.url}
+              title={post.frontmatter.title}
+              date={formatDate(post.frontmatter.pubDate)}
+            />
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>둘러보기</h2>
+      <ul>
+        <SectionLink
+          url="/note"
+          title="수첩"
+          description="순간적인 생각을 기록하는 작은 수첩"
+        />
+        <SectionLink
+          url="/library"
+          title="서재"
+          description="깊이 있는 고민과 통찰의 공간"
+        />
+      </ul>
+    </section>
   </MainLayout>
 </BaseLayout>
 
 <style>
-  .introduce-area {
+  .introduce {
+    display: grid;
+    gap: 1em;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .contacts {
     display: flex;
-    flex-flow: column;
-    margin-top: 24px;
-  }
-  .page-area {
-    margin-top: 40px;
+    margin: 16px 0 0 -11px;
   }
 
-  .page-list {
-    margin-top: 60px;
-
-    display: flex;
-    flex-flow: column;
-    gap: 0.75rem;
+  .contacts a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--text-muted);
+    font-size: 1.125rem;
   }
 
-  .menu-link {
-    display: inline-block;
-
-    margin-right: 20px;
-  }
-  .menu-description {
-    font-size: 0.875rem;
+  .contacts a:hover {
+    color: var(--text-strong);
   }
 
-  .icon-list {
-    display: flex;
-    flex-flow: row;
-    gap: 4px;
-  }
-  .icon-link {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    width: 32px;
-    height: 32px;
-
-    color: var(--gray-500);
-
-    &:hover {
-      background: var(--hover-background-color);
-      border-radius: 4px;
-      color: var(--gray-50);
-
-      transition: all 0.25s ease-in;
-    }
+  section {
+    margin-top: 64px;
   }
 
-  tr {
-    height: 2rem;
+  h2 {
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9375rem;
   }
 </style>
