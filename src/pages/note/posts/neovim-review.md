@@ -18,7 +18,7 @@ tags: ["neovim"]
 
 ## 사용 후기
 
-![image.png](../images/neovim.png)
+![Neovim에서 파일 탐색기와 React 코드를 나란히 띄운 화면](../images/neovim.png)
 
 ( Lazyvim에 일부 설정만 좀 수정해주면 위와 같은 에디터를 볼 수 있다. )
 

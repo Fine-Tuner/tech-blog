@@ -36,23 +36,26 @@ const currentPost = posts.find(
   (post) => normalizePath(post.url) === normalizePath(currentUrl),
 );
 
-const meta = [
-  formatDate(frontmatter.pubDate),
-  currentPost && (await getReadingTime(currentPost)),
-]
-  .filter(Boolean)
-  .join(" · ");
+const readingTime = currentPost && (await getReadingTime(currentPost));
+const publishedAt = new Date(frontmatter.pubDate).toISOString();
 ---
 
 <BaseLayout
   pageTitle={frontmatter.title}
   description={currentPost && (await getMetaDescription(currentPost))}
   article={{
-    publishedAt: new Date(frontmatter.pubDate).toISOString(),
+    publishedAt,
     tags: (frontmatter.tags ?? []).filter(Boolean),
   }}
 >
-  <MainLayout title={frontmatter.title} description={meta}>
+  <MainLayout title={frontmatter.title}>
+    <p slot="meta">
+      <a href="/" rel="author">박태준</a> ·
+      <time datetime={publishedAt.slice(0, 10)}
+        >{formatDate(frontmatter.pubDate)}</time
+      >
+      {readingTime && ` · ${readingTime}`}
+    </p>
     <TOC headings={headings} />
     <article class="prose">
       <slot />

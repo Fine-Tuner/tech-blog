@@ -11,7 +11,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "manager": "node scripts/manager.js"
+    "manager": "node scripts/manager.js",
+    "indexnow": "node scripts/indexnow.js"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

@@ -59,7 +59,7 @@ Dropdown은 매우 다양한 사용 사례가 존재한다. 따라서 우리는 
 
 > 지금 아래에 보이는 디자인도 초기 디자인이지. 앞으로 더 많은 종류의 드랍다운이 필요할 것이다.
 
-| ![image.png](../images/design-system/1.png) | ![image.png](../images/design-system/2.png) |     | ![image.png](../images/design-system/3.png) | ![image.png](../images/design-system/4.png) |
+| ![텍스트 항목만 있는 기본 셀렉트 박스](../images/design-system/1.png) | ![검색창과 체크박스가 있는 다중 선택 셀렉트 박스](../images/design-system/2.png) |     | ![체크박스와 함께 성명, 채용전형을 두 줄로 보여주는 셀렉트 박스](../images/design-system/3.png) | ![항목 옆으로 하위 메뉴가 펼쳐지는 2단 셀렉트 박스](../images/design-system/4.png) |
 | ------------------------------------------- | ------------------------------------------- | --- | ------------------------------------------- | ------------------------------------------- |
 
 위와 같이 다양한 상황에 대처하기 위해 Dropdown을 아래와 같이 나누었다.

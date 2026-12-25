@@ -34,7 +34,7 @@ export default function () {
 }
 ```
 
-![](../images/grafanak6.png)
+![k6 부하 테스트 결과: 가상 사용자 30명, 요청 659건, 성공률 98.17%, 평균 응답 시간 2.58초](../images/grafanak6.png)
 
 ## 정상부하 테스트
 ```ts

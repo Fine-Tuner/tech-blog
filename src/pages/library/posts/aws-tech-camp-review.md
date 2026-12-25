@@ -64,7 +64,7 @@ tags: ["AWS"]
 
 > 자세한 순서는 [AWS에서 제공하는 실습 페이지](https://catalog.us-east-1.prod.workshops.aws/workshops/600420b7-5c4c-498f-9b80-bc7798963ba3/ko-KR/serverless)에서 확인할 수 있습니다.
 
-![](../images/2024-09-04-11-54-00.png)
+![S3 웹페이지가 API Gateway를 거쳐 Lambda를 호출하고 DynamoDB에 저장하는 실습 최종 구성도](../images/2024-09-04-11-54-00.png)
 
 ### 1. 관리자 계정 만들기
 
@@ -86,7 +86,7 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 
 우리는 전체 아키텍처에서 DynamoDB테이블을 생성했습니다.
 
-![](../images/2024-09-04-11-54-19.png)
+![회원 데이터를 저장하는 Amazon DynamoDB](../images/2024-09-04-11-54-19.png)
 
 ### 3. Lambda로 앱서버 생성하기
 
@@ -146,13 +146,13 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 
     > 아래처럼 나오면 성공입니다.
 
-    ![](../images/2024-09-04-11-54-41.png)
+    ![Lambda 콘솔에서 my-api-test를 실행해 상태 코드 200을 받은 결과 화면](../images/2024-09-04-11-54-41.png)
 
 자 이제 기능 구현은 끝났습니다. DynamoDB에 다시 들어가서 hello-member table을 클릭 후에 Explore table items를 클릭하면 데이터가 잘 들어간 것을 확인할 수 있습니다.
 
 지금 아키텍처는 다음과 같습니다.
 
-![](../images/2024-09-04-11-54-58.png)
+![Lambda가 DynamoDB의 데이터를 읽고 쓰는 구성도](../images/2024-09-04-11-54-58.png)
 
 ### 4. API Gateway 생성
 
@@ -162,7 +162,7 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 
 1. 우선 어떤 방식의 API를 만들지를 결정하는데 HTTP API 보다 API 관리 기능이 더 추가되어 있는 REST API로 생성하겠습니다.
 
-   ![](../images/2024-09-04-11-55-11.png)
+   ![API Gateway에서 REST API 유형의 Build 버튼을 고르는 화면](../images/2024-09-04-11-55-11.png)
 
 2. API details에서 `New API`를 선택하고 `API name`을 ‘my-api’로 지정합니다. 그 다음 `create api`를 눌러줍니다.
 3. 들어간 화면에서 우측하단에 있는 `Methods` 패널에서 `Create Method` 를 누릅니다. 이제 API를 구성할 수 있습니다. Method type은 ‘GET’으로 하고 `Integration type`은 `Lambda function`으로 하고 `Lambda Proxy integration Toggle`을 활성화 합니다. `Lambda function`에는 아까 Lambda에서 만들었던 function을 클릭합니다. Create Method 클릭!
@@ -175,7 +175,7 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 1. 바로 API를 호출하면 CORS에러가 뜨기 때문에 리스트에서 GET상위에 있는 ‘/’를 클릭해서 우측에 있는 `Enable CORS`를 클릭해줘야 합니다.
 2. Access-Control-Allow-Methods 중에 GET을 클릭하고 Save해줍니다.
 
-   ![](../images/2024-09-04-11-55-22.png)
+   ![API Gateway의 CORS 설정에서 GET 메서드를 허용하고 저장하는 화면](../images/2024-09-04-11-55-22.png)
 
 3. API 사용준비를 끝마쳤고 Deploy API를 누릅니다. 여기서 팝업 창이 뜨는데 Stage에는 New Stage를 선택하고 Stage name에는 dev를 입력하고 Deploy해줍니다.
 
@@ -183,13 +183,13 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 
 4. Deploy를 완료하면 Invoke URL이 나옵니다. 이 API로 저희는 호출해볼겁니다.
 
-   ![](../images/2024-09-04-11-55-34.png)
+   ![API Gateway의 dev 스테이지 상세에서 호출 URL을 확인하는 화면](../images/2024-09-04-11-55-34.png)
 
 5. URL에 입력해보면 데이터가 화면에 나오는 것을 볼 수 있습니다.
 
 우리는 여기까지 아래 아키텍처를 구성했습니다.
 
-![](../images/2024-09-04-11-55-44.png)
+![API Gateway가 Lambda를 호출하고 Lambda가 DynamoDB와 통신하는 구성도](../images/2024-09-04-11-55-44.png)
 
 ### S3 Bucket 생성하기
 
@@ -207,7 +207,7 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 2. `Index document` 부분에 ‘index.html’을 입력합니다. `Save changes`를 해줍니다.
 3. 위 설정이 완료되면 아래처럼 링크가 나옵니다.
 
-   ![](../images/2024-09-04-11-56-01.png)
+   ![S3 정적 웹사이트 호스팅을 켠 뒤 버킷 웹사이트 주소를 확인하는 화면](../images/2024-09-04-11-56-01.png)
 
 4. 아직 외부에서 접근할 수 있는 접근 권한이 없어서 `Permissions` 탭에서 `Bucket policy`에 `Edit`을 눌러줍니다.
 
@@ -237,7 +237,7 @@ AWS콘솔에서 DynamoDB에 들어갑니다. 이 때 별을 눌러서 즐겨찾�
 
 이제 모든 아키텍처를 완성했습니다.
 
-![](../images/2024-09-04-11-56-10.png)
+![S3, API Gateway, Lambda, DynamoDB를 연결한 서버리스 웹페이지 전체 구성도](../images/2024-09-04-11-56-10.png)
 
 ## 후기
 

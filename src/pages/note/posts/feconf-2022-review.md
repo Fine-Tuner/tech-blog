@@ -6,7 +6,7 @@ description: "FEConf에서 얻은 인사이트를 정리해보자."
 tags: ["feconf"]
 ---
 
-| ![img.png](../images/박태준_feconf.jpeg) | ![img.png](../images/박태준_feconf2.jpeg) |
+| ![박태준 이름이 적힌 FEConf 2022 참가자 명찰](../images/박태준_feconf.jpeg) | ![FEConf 2022 발표장에서 노트북으로 디자인 시스템 발표를 기록하는 모습](../images/박태준_feconf2.jpeg) |
 | ---------------------------------------- | ----------------------------------------- |
 
 2022.10.8(토) 잠실 롯데타워 31층에서 열린 FEConf 2022에 다녀왔다.
