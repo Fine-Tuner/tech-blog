@@ -1,0 +1,300 @@
+---
+// 회사 이름과 평점은 모두 지어낸 값이다.
+const companies = {
+  달빛전자: { a: [3.8, 1204], b: [2.9, 862], wait: [300, 900] },
+  구름은행: { a: [3.4, 517], b: [3.7, 1390], wait: [250, 700] },
+  솔방울상회: { a: [4.2, 86], b: [3.9, 41], wait: [200, 500] },
+};
+---
+
+<figure
+  class="demo"
+  data-version="now"
+  data-companies={JSON.stringify(companies)}
+>
+  <div class="versions" role="group" aria-label="비교할 버전">
+    <button type="button" data-pick="first" aria-pressed="false"
+      >처음 버전</button
+    >
+    <button type="button" data-pick="now" aria-pressed="true">고친 버전</button>
+  </div>
+  <p class="stage">
+    올해 <button type="button" class="name">달빛전자</button>와 <button
+      type="button"
+      class="name">구름은행</button
+    >이 채용을 늘렸고, <button type="button" class="name">솔방울상회</button>도
+    첫 공고를 냈다.
+    <span class="tip" role="status" hidden></span>
+  </p>
+  <figcaption>
+    회사 이름을 가리키거나 눌러 보세요. 회사와 평점은 지어낸 것입니다.
+  </figcaption>
+</figure>
+
+<script>
+  type Company = {
+    a: [number, number];
+    b: [number, number];
+    wait: [number, number];
+  };
+
+  const demo = document.querySelector<HTMLElement>(".demo")!;
+  const stage = demo.querySelector<HTMLElement>(".stage")!;
+  const tip = demo.querySelector<HTMLElement>(".tip")!;
+  const companies: Record<string, Company> = JSON.parse(
+    demo.dataset.companies!,
+  );
+
+  let current: HTMLElement | null = null;
+  let openTimer = 0;
+  let closeTimer = 0;
+  let answerTimers: number[] = [];
+  const answered = new Set<string>();
+
+  const isNow = () => demo.dataset.version === "now";
+
+  function place(name: HTMLElement) {
+    const left = Math.min(
+      name.offsetLeft - 12,
+      stage.clientWidth - tip.offsetWidth,
+    );
+    tip.style.left = `${Math.max(0, left)}px`;
+    // 처음 버전은 아래에 떠서 커서와 다음 줄에 겹쳤다
+    tip.style.top = isNow()
+      ? `${name.offsetTop - tip.offsetHeight - 6}px`
+      : `${name.offsetTop + name.offsetHeight + 6}px`;
+  }
+
+  function draw(name: string, ready: [boolean, boolean]) {
+    const { a, b } = companies[name];
+    const row = (label: string, [score, reviews]: number[], done: boolean) =>
+      isNow()
+        ? `<span class="cell"><span>${label}</span><span class="line">${done ? `<b>${score.toFixed(1)}</b> 리뷰 ${reviews.toLocaleString("ko-KR")}` : ""}</span><span class="bar">${done ? `<i style="width:${score * 20}%"></i>` : ""}</span></span>`
+        : `<span class="row"><span>${label}</span>${done ? `<b>★ ${score.toFixed(1)}</b><small>리뷰 ${reviews.toLocaleString("ko-KR")}개</small>` : `<em>불러오는 중</em>`}</span>`;
+    tip.innerHTML =
+      (isNow() ? "" : `<strong>${name}</strong>`) +
+      row("평점 A", a, ready[0]) +
+      row("평점 B", b, ready[1]);
+  }
+
+  function open(el: HTMLElement) {
+    answerTimers.forEach(clearTimeout);
+    clearTimeout(closeTimer);
+    current = el;
+    const name = el.textContent!;
+    const { wait } = companies[name];
+    const ready: [boolean, boolean] =
+      isNow() && answered.has(name) ? [true, true] : [false, false];
+    draw(name, ready);
+    tip.hidden = false;
+    place(el);
+    if (ready[0]) return;
+    // 고친 버전은 뜨기 전에 미리 조회를 시작한다
+    const head = isNow() ? 120 : 0;
+    answerTimers = wait.map((ms, i) =>
+      window.setTimeout(() => {
+        ready[i] = true;
+        if (ready[0] && ready[1]) answered.add(name);
+        draw(name, ready);
+        place(el);
+      }, ms - head),
+    );
+  }
+
+  function close() {
+    // 다음 말풍선의 예약(openTimer)은 건드리지 않는다. 글에 적은 버그가 여기서 났다
+    answerTimers.forEach(clearTimeout);
+    clearTimeout(closeTimer);
+    current = null;
+    tip.hidden = true;
+  }
+
+  for (const el of demo.querySelectorAll<HTMLElement>(".name")) {
+    el.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(openTimer);
+      if (current === el) return clearTimeout(closeTimer);
+      if (isNow()) {
+        clearTimeout(closeTimer);
+        openTimer = window.setTimeout(() => open(el), current ? 60 : 240);
+      } else {
+        // 처음 버전은 옆 이름으로 옮기면 닫혔다가 다시 떴다
+        openTimer = window.setTimeout(() => open(el), 300);
+      }
+    });
+    el.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(close, isNow() ? 200 : 250);
+    });
+    el.addEventListener("click", () => open(el));
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest(".demo .name")) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
+
+  for (const button of demo.querySelectorAll<HTMLElement>("[data-pick]")) {
+    button.addEventListener("click", () => {
+      demo.dataset.version = button.dataset.pick;
+      answered.clear();
+      clearTimeout(openTimer);
+      close();
+      for (const other of demo.querySelectorAll("[data-pick]")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+    });
+  }
+</script>
+
+<style>
+  .demo {
+    margin: 0 0 64px;
+    padding: 20px 0;
+    border-block: 1px solid var(--line);
+  }
+
+  .versions {
+    display: flex;
+    gap: 20px;
+    font-size: 0.9375rem;
+  }
+
+  .versions button {
+    padding: 6px 0;
+    color: var(--text-muted);
+  }
+
+  .versions button:hover {
+    color: var(--text-strong);
+  }
+
+  .versions button[aria-pressed="true"] {
+    color: var(--text-strong);
+    font-weight: 600;
+    box-shadow: 0 1px currentColor;
+  }
+
+  /* 위아래 어느 쪽에 떠도 가려지지 않게 자리를 비워 둔다 */
+  .stage {
+    position: relative;
+    margin: 88px 0 128px;
+    color: var(--text-strong);
+    font-size: 1.125rem;
+    line-height: 1.9;
+  }
+
+  .name {
+    text-decoration: underline dotted var(--text-muted) 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  figcaption {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .tip {
+    position: absolute;
+    z-index: 1;
+    width: 240px;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text-muted);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 8px 24px rgb(0 0 0 / 0.14);
+    font-size: 0.75rem;
+    line-height: 16px;
+  }
+
+  .tip :global(b),
+  .tip :global(strong) {
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-version="now"] .tip:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    gap: 16px;
+    animation: appear 0.12s ease-out;
+  }
+
+  .tip :global(.cell) {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .tip :global(.line) {
+    display: block;
+    height: 28px;
+    line-height: 28px;
+  }
+
+  .tip :global(.line b) {
+    font-size: 1.25rem;
+  }
+
+  .tip :global(.bar) {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .tip :global(.bar i) {
+    display: block;
+    height: 100%;
+    background: var(--text-strong);
+  }
+
+  [data-version="first"] .tip:not([hidden]) {
+    display: block;
+    padding: 12px 14px 8px;
+  }
+
+  .tip :global(strong) {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+  }
+
+  .tip :global(.row) {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: baseline;
+    padding: 6px 0;
+  }
+
+  .tip :global(.row b) {
+    font-size: 1.0625rem;
+    line-height: 22px;
+  }
+
+  .tip :global(em) {
+    font-style: normal;
+  }
+
+  .tip :global(small) {
+    font-size: inherit;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-version="now"] .tip:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>

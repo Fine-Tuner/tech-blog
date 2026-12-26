@@ -19,4 +19,9 @@ const library = defineCollection({
   schema: commonSchema,
 });
 
-export const collections = { note, library };
+const lab = defineCollection({
+  loader: glob({ base: "./src/pages/lab/posts", pattern: "**/*.md" }),
+  schema: commonSchema.extend({ demo: z.string().optional() }),
+});
+
+export const collections = { note, library, lab };

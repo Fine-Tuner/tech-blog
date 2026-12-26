@@ -23,6 +23,11 @@ export const GET: APIRoute = async ({ site }) => {
       eager: true,
     }),
   );
+  const lab = Object.values(
+    import.meta.glob<PostData>("./lab/posts/*.md", {
+      eager: true,
+    }),
+  );
 
   const body = `# Taejoon Park (박태준)
 
@@ -35,6 +40,10 @@ ${await toList(library)}
 ## 수첩: 짧은 생각과 회고
 
 ${await toList(note)}
+
+## 실험실: 직접 만져볼 수 있는 작은 실험
+
+${await toList(lab)}
 `;
 
   return new Response(body, {

@@ -36,6 +36,14 @@ const currentPost = posts.find(
   (post) => normalizePath(post.url) === normalizePath(currentUrl),
 );
 
+// 실험실 글은 frontmatter의 demo에 적은 체험판을 본문 위에 보여준다
+const demos = import.meta.glob<{ default: any }>("../components/lab/*.astro", {
+  eager: true,
+});
+const Demo =
+  frontmatter.demo &&
+  demos[`../components/lab/${frontmatter.demo}.astro`]?.default;
+
 const readingTime = currentPost && (await getReadingTime(currentPost));
 const publishedAt = new Date(frontmatter.pubDate).toISOString();
 ---
@@ -56,6 +64,7 @@ const publishedAt = new Date(frontmatter.pubDate).toISOString();
       >
       {readingTime && ` · ${readingTime}`}
     </p>
+    {Demo && <Demo />}
     <TOC headings={headings} />
     <article class="prose">
       <slot />

@@ -5,12 +5,18 @@ import { xmlEscape } from "../utils/xml";
 export const GET: APIRoute = async ({ site }) => {
   const base = site?.origin ?? "https://taejoon.vercel.app";
 
-  const [note, library] = await Promise.all([
+  const [note, library, lab] = await Promise.all([
     getCollection("note", ({ data }) => data.draft !== true),
     getCollection("library", ({ data }) => data.draft !== true),
+    getCollection("lab", ({ data }) => data.draft !== true),
   ]);
 
-  const staticPages = [`${base}/`, `${base}/library/`, `${base}/note/`];
+  const staticPages = [
+    `${base}/`,
+    `${base}/library/`,
+    `${base}/note/`,
+    `${base}/lab/`,
+  ];
 
   const entries: { url: string; priority: number; lastmod?: string }[] = [
     ...staticPages.map((url) => ({ url, priority: 0.8 })),
@@ -21,6 +27,11 @@ export const GET: APIRoute = async ({ site }) => {
     })),
     ...library.map((e) => ({
       url: `${base}/library/posts/${encodeURI(e.id)}/`,
+      priority: 0.7,
+      lastmod: new Date(e.data.pubDate as any).toISOString(),
+    })),
+    ...lab.map((e) => ({
+      url: `${base}/lab/posts/${encodeURI(e.id)}/`,
       priority: 0.7,
       lastmod: new Date(e.data.pubDate as any).toISOString(),
     })),

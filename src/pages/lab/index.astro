@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+import type { PostFrontmatter } from "../../types/post";
+import { formatDate, sortByNewest } from "../../utils/posts";
+
+const experiments = sortByNewest(
+  await Astro.glob<PostFrontmatter>("./posts/*.md"),
+);
+---
+
+<BaseLayout
+  pageTitle="실험실"
+  description="프론트엔드 엔지니어 박태준이 만든 작은 도구와 화면을 직접 만져볼 수 있는 실험실입니다."
+>
+  <MainLayout title="실험실" description="직접 만져볼 수 있는 작은 실험들">
+    <ul>
+      {
+        experiments.map(({ url, frontmatter }) => (
+          <li>
+            <a href={url}>
+              <span class="title hover-mark">{frontmatter.title}</span>
+              <span class="date">{formatDate(frontmatter.pubDate)}</span>
+              <span class="description">{frontmatter.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </MainLayout>
+</BaseLayout>
+
+<style>
+  ul {
+    border-top: 1px solid var(--line);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 24px;
+    padding: 20px 0;
+    line-height: 1.6;
+  }
+
+  .title {
+    justify-self: start;
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  .date,
+  .description {
+    color: var(--text-muted);
+  }
+
+  .date {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .description {
+    font-size: 0.9375rem;
+  }
+</style>

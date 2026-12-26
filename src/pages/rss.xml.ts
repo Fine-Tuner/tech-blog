@@ -3,12 +3,13 @@ import { getCollection } from "astro:content";
 import { xmlEscape } from "../utils/xml";
 
 export const GET: APIRoute = async ({ site }) => {
-  const [note, library] = await Promise.all([
+  const [note, library, lab] = await Promise.all([
     getCollection("note", ({ data }) => data.draft !== true),
     getCollection("library", ({ data }) => data.draft !== true),
+    getCollection("lab", ({ data }) => data.draft !== true),
   ]);
 
-  const items = [...note, ...library]
+  const items = [...note, ...library, ...lab]
     .map(({ id, collection, data }) => ({
       title: data.title,
       description: data.description ?? "",
